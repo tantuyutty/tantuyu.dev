@@ -62,11 +62,11 @@ export function ContactLink({
   };
 
   const linkClassName = cn(
-    "bg-muted hover:bg-accent inline-flex shrink-0 items-center gap-1 rounded-full p-2",
+    "bg-muted hover:bg-accent inline-flex shrink-0 items-center gap-1 rounded-full p-2 has-[[data-slot='icon']]:pr-3",
     className,
   );
   const decorativeIcon = icon && (
-    <span aria-hidden="true" className="shrink-0">
+    <span data-slot="icon" aria-hidden="true" className="shrink-0">
       {icon}
     </span>
   );
