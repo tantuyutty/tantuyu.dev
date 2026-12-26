@@ -1,20 +1,12 @@
-import Image from "next/image";
-import Avatar from "@/public/avatar.jpg";
 import { instrumentSerif, notoSerifTC } from "@/app/fonts";
 import { ContactLink } from "@/components/ContactLink";
+import { HolidayAvatar } from "@/components/HolidayAvatar";
 
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-start gap-12 px-6 pt-16 pb-6 sm:pt-28 lg:pt-52">
       <div id="author" className="flex w-full items-center gap-[clamp(0.75rem,2.4vw,1.5rem)]">
-        <Image
-          width={128}
-          height={128}
-          src={Avatar}
-          alt=""
-          loading="eager"
-          className="squircle size-[clamp(4rem,12vw,8rem)] shrink-0 rounded-full"
-        />
+        <HolidayAvatar />
         <h1
           className={`${instrumentSerif.className} shrink-0 text-[clamp(2.25rem,6vw,3.75rem)] leading-none`}
         >
