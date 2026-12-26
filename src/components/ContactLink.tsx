@@ -1,0 +1,95 @@
+"use client";
+
+import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react";
+
+interface ContactLinkProps {
+  label: string;
+  link?: string;
+  icon?: React.ReactNode;
+  className?: string;
+  copiable?: boolean;
+  copyText?: string;
+}
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  if (window.isSecureContext && navigator.clipboard) {
+    await navigator.clipboard.writeText(text);
+    return true;
+  }
+
+  const previousFocus = document.activeElement;
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+
+  try {
+    textarea.select();
+    return document.execCommand("copy");
+  } finally {
+    textarea.remove();
+    if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
+  }
+}
+
+export function ContactLink({
+  label,
+  link,
+  icon,
+  className,
+  copiable = false,
+  copyText,
+}: ContactLinkProps) {
+  const [copyFeedback, setCopyFeedback] = useState("");
+  const timerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const handleCopy = async () => {
+    let copied: boolean;
+    try {
+      copied = await copyToClipboard(copyText ?? label);
+    } catch {
+      copied = false;
+    }
+
+    setCopyFeedback(copied ? "Copied!" : "Failed!");
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopyFeedback(""), 2000);
+  };
+
+  const linkClassName = cn(
+    "bg-muted hover:bg-accent inline-flex shrink-0 items-center gap-1 rounded-full p-2",
+    className,
+  );
+  const decorativeIcon = icon && (
+    <span aria-hidden="true" className="shrink-0">
+      {icon}
+    </span>
+  );
+
+  return copiable ? (
+    <>
+      <button
+        type="button"
+        onClick={handleCopy}
+        aria-label={`複製 ${label}`}
+        className={linkClassName}
+      >
+        {decorativeIcon}
+        <span>{copyFeedback || label}</span>
+      </button>
+      <span role="status" className="sr-only">
+        {copyFeedback}
+      </span>
+    </>
+  ) : (
+    <a href={link} className={linkClassName} target="_blank">
+      {decorativeIcon}
+      <span>{label}</span>
+    </a>
+  );
+}
