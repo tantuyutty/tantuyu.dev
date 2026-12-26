@@ -80,9 +80,29 @@ export function ContactLink({
         className={linkClassName}
       >
         {decorativeIcon}
-        <span>{copyFeedback || label}</span>
+        <span aria-hidden="true" className="grid">
+          {["", "Copied!", "Failed!"].map((feedback) => {
+            const active = copyFeedback === feedback;
+            const text = feedback || label;
+
+            return (
+              <span
+                key={feedback}
+                data-label={active ? undefined : text}
+                className={cn(
+                  "col-start-1 row-start-1 justify-self-start whitespace-nowrap motion-safe:transition-[opacity,scale,filter]",
+                  active
+                    ? "scale-100 opacity-100 blur-none motion-safe:delay-120 motion-safe:duration-160 motion-safe:ease-out"
+                    : "scale-75 opacity-0 blur-[3px] before:content-[attr(data-label)] motion-safe:duration-120 motion-safe:ease-in",
+                )}
+              >
+                {active ? text : null}
+              </span>
+            );
+          })}
+        </span>
       </button>
-      <span role="status" className="sr-only">
+      <span role="status" className="sr-only select-none">
         {copyFeedback}
       </span>
     </>
