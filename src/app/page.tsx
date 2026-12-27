@@ -7,7 +7,7 @@ const entranceClassName =
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-start gap-12 px-6 pt-16 pb-6 sm:pt-28 lg:pt-52">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-start gap-12 px-6 py-52">
       <div
         id="author"
         className={`${entranceClassName} flex w-full items-center gap-[clamp(0.75rem,2.4vw,1.5rem)]`}
