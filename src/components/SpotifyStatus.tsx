@@ -2,7 +2,6 @@
 
 import type { SpotifyPresence } from "@/lib/lanyard";
 import { useEffect, useState } from "react";
-import { instrumentSerif, notoSerifTC } from "@/app/fonts";
 
 export function SpotifyStatus() {
   const [playback, setPlayback] = useState<
@@ -23,14 +22,16 @@ export function SpotifyStatus() {
   const title = track ? track.song || "播放中" : "Spotify";
   let detail = "讀取中…";
   if (track)
-    detail = track.artist?.replace(/\s*;\s*/g, ", ") || (track.song ? "播放中" : "曲目資訊未提供");
+    detail =
+      track.artist?.replace(/\s*;\s*/g, ", ") ||
+      (track.song ? "播放中" : "曲目資訊未提供");
   else if (playback === null) detail = "目前未播放";
   else if (playback === "unavailable") detail = "狀態暫不可用";
 
   return (
     <div
       role="status"
-      className={`bg-muted inline-flex min-h-12 max-w-full min-w-0 items-center gap-1 rounded-full py-1 pr-3 pl-2 ${instrumentSerif.className} ${notoSerifTC.className}`}
+      className="bg-muted inline-flex min-h-12 max-w-full min-w-0 items-center gap-1 rounded-full py-1 pr-3 pl-2"
     >
       <svg viewBox="0 0 32 32" aria-hidden="true" className="size-8 shrink-0">
         <circle cx="16" cy="16" r="13" fill="currentColor" />
@@ -43,7 +44,7 @@ export function SpotifyStatus() {
         />
       </svg>
       <div className="max-w-56 min-w-0">
-        {track && <span className="sr-only">Spotify：</span>}
+        {track && <span className="sr-only">Spotify playing </span>}
         <p title={title} className="truncate text-sm leading-tight font-medium">
           {title}
         </p>
