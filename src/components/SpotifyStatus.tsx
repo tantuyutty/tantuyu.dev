@@ -68,7 +68,7 @@ function PlaybackProgress({ start, end }: { start: number; end: number }) {
       />
       <span
         aria-hidden="true"
-        className="bg-accent pointer-events-none absolute inset-x-0 bottom-0 h-0.5"
+        className="bg-accent pointer-events-none absolute inset-x-0 bottom-0 mx-3.5 h-0.5"
       >
         <span
           ref={fillRef}
@@ -117,7 +117,9 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
   const title = track ? track.song || "播放中" : "Spotify";
   let detail = "目前未播放";
   if (track)
-    detail = track.artist?.replace(/\s*;\s*/g, ", ") || (track.song ? "播放中" : "曲目資訊未提供");
+    detail =
+      track.artist?.replace(/\s*;\s*/g, ", ") ||
+      (track.song ? "播放中" : "曲目資訊未提供");
   else if (playback === "unavailable") detail = "狀態暫不可用";
 
   useLayoutEffect(() => {
@@ -134,7 +136,8 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
         range.selectNodeContents(line);
         textWidth = Math.max(textWidth, range.getBoundingClientRect().width);
       }
-      const available = slot.clientWidth - (badge.offsetWidth - label.offsetWidth);
+      const available =
+        slot.clientWidth - (badge.offsetWidth - label.offsetWidth);
       label.style.width = `${Math.max(0, Math.min(Math.ceil(textWidth), available))}px`;
     };
 
@@ -154,7 +157,9 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
       className={cn("flex w-52 max-w-full min-w-0", className)}
     >
       <a
-        {...(href ? { href, target: "_blank", rel: "noopener noreferrer" } : undefined)}
+        {...(href
+          ? { href, target: "_blank", rel: "noopener noreferrer" }
+          : undefined)}
         className={cn(
           "bg-muted relative inline-flex min-h-12 w-fit min-w-0 items-center gap-1 overflow-hidden rounded-full py-1 pr-3 pl-2",
           href &&
@@ -194,10 +199,16 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
             )}
           >
             {track && <span className="sr-only">Spotify playing </span>}
-            <p title={title} className="truncate text-sm leading-tight font-medium">
+            <p
+              title={title}
+              className="truncate text-sm leading-tight font-medium"
+            >
               {title}
             </p>
-            <p title={detail} className="text-muted-foreground truncate text-xs leading-tight">
+            <p
+              title={detail}
+              className="text-muted-foreground truncate text-xs leading-tight"
+            >
               {detail}
             </p>
           </div>
