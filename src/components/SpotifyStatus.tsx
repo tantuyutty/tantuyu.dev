@@ -161,7 +161,7 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
           ? { href, target: "_blank", rel: "noopener noreferrer" }
           : undefined)}
         className={cn(
-          "bg-muted relative inline-flex min-h-12 w-fit min-w-0 items-center gap-1 overflow-hidden rounded-full py-1 pr-3 pl-2",
+          "bg-muted relative inline-flex min-h-12 w-fit min-w-0 items-center gap-1 overflow-hidden rounded-full py-1 pr-3.5 pl-2",
           href &&
             "hover:bg-accent focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
         )}

@@ -31,7 +31,8 @@ async function copyToClipboard(text: string): Promise<boolean> {
     return document.execCommand("copy");
   } finally {
     textarea.remove();
-    if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
+    if (previousFocus instanceof HTMLElement)
+      previousFocus.focus({ preventScroll: true });
   }
 }
 
@@ -62,7 +63,7 @@ export function ContactLink({
   };
 
   const linkClassName = cn(
-    "bg-muted hover:bg-accent inline-flex shrink-0 items-center gap-1 rounded-full p-2 has-[[data-slot='icon']]:pr-3",
+    "bg-muted hover:bg-accent inline-flex shrink-0 items-center gap-1 rounded-full p-2 sm:has-[[data-slot='icon']]:pr-3.5",
     className,
   );
   const decorativeIcon = icon && (
@@ -80,7 +81,7 @@ export function ContactLink({
         className={linkClassName}
       >
         {decorativeIcon}
-        <span aria-hidden="true" className="grid">
+        <span aria-hidden="true" className="hidden sm:grid">
           {["", "Copied!", "Failed!"].map((feedback) => {
             const active = copyFeedback === feedback;
             const text = feedback || label;
@@ -109,7 +110,7 @@ export function ContactLink({
   ) : (
     <a href={link} className={linkClassName} target="_blank">
       {decorativeIcon}
-      <span>{label}</span>
+      <span className="hidden sm:block">{label}</span>
     </a>
   );
 }

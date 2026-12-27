@@ -3,6 +3,7 @@ import { instrumentSerif, notoSerifTC } from "@/app/fonts";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "tantuyu.dev",
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <ThemeToggle />
           </header>
           {children}
+          <Footer />
         </ThemeProvider>
       </body>
     </html>
