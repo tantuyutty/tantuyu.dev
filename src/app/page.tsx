@@ -3,7 +3,7 @@ import { HolidayAvatar } from "@/components/HolidayAvatar";
 import { SpotifyStatus } from "@/components/SpotifyStatus";
 
 const entranceClassName =
-  "motion-safe:animate-in motion-safe:fade-in motion-safe:blur-in-[4px] motion-safe:slide-in-from-bottom-2 motion-safe:[animation-duration:300ms] motion-safe:fill-mode-backwards";
+  "motion-safe:animate-in motion-safe:fade-in motion-safe:blur-in-xs motion-safe:slide-in-from-bottom-2 motion-safe:[animation-duration:300ms] motion-safe:fill-mode-backwards";
 
 export default function Home() {
   return (
@@ -13,7 +13,9 @@ export default function Home() {
         className={`${entranceClassName} flex w-full items-center gap-[clamp(0.75rem,2.4vw,1.5rem)]`}
       >
         <HolidayAvatar />
-        <h1 className="shrink-0 text-[clamp(2.25rem,6vw,3.75rem)] leading-none">tantuyu</h1>
+        <h1 className="shrink-0 text-[clamp(2.25rem,6vw,3.75rem)] leading-none">
+          tantuyu
+        </h1>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="444"
@@ -76,11 +78,13 @@ export default function Home() {
               />
             </svg>
           }
-          className={`${entranceClassName} motion-safe:[animation-delay:300ms]`}
+          className={`${entranceClassName} motion-safe:[animation-delay:250ms]`}
           copiable
           copyText="tantuyutty"
         />
-        <SpotifyStatus />
+        <SpotifyStatus
+          className={`${entranceClassName} motion-safe:[animation-delay:300ms]`}
+        />
       </div>
     </main>
   );
