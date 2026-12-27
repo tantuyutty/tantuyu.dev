@@ -32,7 +32,7 @@ export function HolidayAvatar() {
           fill="none"
           aria-hidden="true"
           focusable="false"
-          className="pointer-events-none absolute -top-[33%] left-[20%] z-10 h-auto w-[76%] select-none"
+          className="pointer-events-none absolute top-[-45%] left-[20%] z-10 h-auto w-[76%] select-none"
         >
           <g clipPath={`url(#${clipId})`}>
             <path
