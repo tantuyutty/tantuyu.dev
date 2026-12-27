@@ -21,7 +21,7 @@ export function HolidayAvatar() {
         src={Avatar}
         alt=""
         loading="eager"
-        className="squircle block size-full rounded-full"
+        className="squircle block size-full rounded-full select-none"
       />
       {showHat && (
         <svg
