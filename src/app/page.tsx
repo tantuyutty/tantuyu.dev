@@ -2,10 +2,16 @@ import { instrumentSerif, notoSerifTC } from "@/app/fonts";
 import { ContactLink } from "@/components/ContactLink";
 import { HolidayAvatar } from "@/components/HolidayAvatar";
 
+const entranceClassName =
+  "motion-safe:animate-in motion-safe:fade-in motion-safe:blur-in-[4px] motion-safe:slide-in-from-bottom-2 motion-safe:[animation-duration:300ms] motion-safe:fill-mode-backwards";
+
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-start gap-12 px-6 pt-16 pb-6 sm:pt-28 lg:pt-52">
-      <div id="author" className="flex w-full items-center gap-[clamp(0.75rem,2.4vw,1.5rem)]">
+      <div
+        id="author"
+        className={`${entranceClassName} flex w-full items-center gap-[clamp(0.75rem,2.4vw,1.5rem)]`}
+      >
         <HolidayAvatar />
         <h1
           className={`${instrumentSerif.className} shrink-0 text-[clamp(2.25rem,6vw,3.75rem)] leading-none`}
@@ -30,7 +36,10 @@ export default function Home() {
         </svg>
       </div>
 
-      <div id="intro" className={`${notoSerifTC.className} leading-9`}>
+      <div
+        id="intro"
+        className={`${entranceClassName} ${notoSerifTC.className} leading-9 motion-safe:[animation-delay:100ms]`}
+      >
         <p>我還看不懂很多東西，可能是因為彈塗魚眼凸吧。</p>
         <p>陪我看台灣喜劇跟漫才 :)</p>
         <p>這裡不知道要寫什麼哈哈ㄏㄚ</p>
@@ -48,7 +57,7 @@ export default function Home() {
               />
             </svg>
           }
-          className={`${instrumentSerif.className}`}
+          className={`${entranceClassName} ${instrumentSerif.className} motion-safe:[animation-delay:200ms]`}
         />
         <ContactLink
           label="Discord"
@@ -60,7 +69,7 @@ export default function Home() {
               />
             </svg>
           }
-          className={`${instrumentSerif.className}`}
+          className={`${entranceClassName} ${instrumentSerif.className} motion-safe:[animation-delay:300ms]`}
           copiable
           copyText="tantuyutty"
         />

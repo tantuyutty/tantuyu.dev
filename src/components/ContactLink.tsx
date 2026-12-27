@@ -92,8 +92,8 @@ export function ContactLink({
                 className={cn(
                   "col-start-1 row-start-1 justify-self-start whitespace-nowrap motion-safe:transition-[opacity,scale,filter]",
                   active
-                    ? "scale-100 opacity-100 blur-none motion-safe:delay-120 motion-safe:duration-160 motion-safe:ease-out"
-                    : "scale-75 opacity-0 blur-[3px] before:content-[attr(data-label)] motion-safe:duration-120 motion-safe:ease-in",
+                    ? "scale-100 opacity-100 blur-none motion-safe:duration-200"
+                    : "scale-75 opacity-0 blur-[3px] before:content-[attr(data-label)] motion-safe:duration-200",
                 )}
               >
                 {active ? text : null}
