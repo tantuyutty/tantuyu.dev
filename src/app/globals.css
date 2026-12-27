@@ -131,6 +131,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    background-image: url("/background-noise.svg");
   }
   html {
     @apply font-serif;
