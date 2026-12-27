@@ -35,15 +35,12 @@ function PlaybackProgress({ start, end }: { start: number; end: number }) {
       const current = Date.now();
       update(current);
       if (!reducedMotion.matches && current < end) {
-        animation = fill.animate(
-          [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-          {
-            duration,
-            delay: start - current,
-            fill: "both",
-            easing: "linear",
-          },
-        );
+        animation = fill.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
+          duration,
+          delay: start - current,
+          fill: "both",
+          easing: "linear",
+        });
       }
     };
 
@@ -60,12 +57,7 @@ function PlaybackProgress({ start, end }: { start: number; end: number }) {
 
   return (
     <>
-      <progress
-        aria-label="Spotify 播放進度"
-        max={duration}
-        value={elapsed}
-        className="sr-only"
-      />
+      <progress aria-label="Spotify 播放進度" max={duration} value={elapsed} className="sr-only" />
       <span
         aria-hidden="true"
         className="bg-accent pointer-events-none absolute inset-x-0 bottom-0 mx-3.5 h-0.5"
@@ -84,60 +76,118 @@ interface SpotifyStatusProps {
   className?: string;
 }
 
+type Track = NonNullable<SpotifyPresence["spotify"]>;
+
+type Playback = {
+  track: Track;
+  previousTrack?: Track;
+  exiting: boolean;
+};
+
+function getTrackKey(track: Track) {
+  return track.track_id || JSON.stringify([track.song, track.artist]);
+}
+
+function TrackLines({ track }: { track: Track }) {
+  const detail = track.artist?.replace(/\s*;\s*/g, ", ") || "播放中";
+  return (
+    <>
+      <p title={track.song ?? undefined} className="truncate text-sm leading-tight font-medium">
+        {track.song}
+      </p>
+      <p title={detail} className="text-muted-foreground truncate text-xs leading-tight">
+        {detail}
+      </p>
+    </>
+  );
+}
+
+function afterAnimation(element: HTMLElement | null, finish: () => void) {
+  const animation = element?.getAnimations()[0];
+  if (!animation) {
+    finish();
+    return;
+  }
+
+  let active = true;
+  const settle = () => {
+    if (active) finish();
+  };
+  void animation.finished.then(settle, settle);
+  return () => {
+    active = false;
+  };
+}
+
 export function SpotifyStatus({ className }: SpotifyStatusProps) {
-  const [playback, setPlayback] = useState<
-    SpotifyPresence["spotify"] | "unavailable"
-  >();
+  const [playback, setPlayback] = useState<Playback | null>(null);
+  const badgeRef = useRef<HTMLAnchorElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
+  const previousLabelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const updateTrack = (track: SpotifyPresence["spotify"]) => {
+      setPlayback((current) => {
+        if (track?.song) {
+          const switched = current && getTrackKey(current.track) !== getTrackKey(track);
+          return {
+            track,
+            previousTrack: switched ? current.track : current?.previousTrack,
+            exiting: false,
+          };
+        }
+        return current && !current.exiting ? { ...current, exiting: true } : current;
+      });
+    };
     const events = new EventSource("/api/spotify");
     events.onmessage = (event) => {
       const status: SpotifyPresence = JSON.parse(event.data);
-      setPlayback(status.listening_to_spotify ? status.spotify : null);
+      updateTrack(status.listening_to_spotify ? status.spotify : null);
     };
-    events.onerror = () => setPlayback("unavailable");
+    events.onerror = () => updateTrack(null);
     return () => events.close();
   }, []);
 
-  const isLoading = playback === undefined;
-  const track = typeof playback === "object" ? playback : null;
-  const start = track?.timestamps?.start;
-  const end = track?.timestamps?.end;
-  const hasProgress =
-    typeof start === "number" &&
-    typeof end === "number" &&
-    end > start &&
-    Number.isFinite(end - start);
-  const trackId = track?.track_id;
-  const href =
-    trackId && /^[a-z\d]+$/i.test(trackId)
-      ? `https://open.spotify.com/track/${trackId}`
-      : undefined;
-  const title = track ? track.song || "播放中" : "Spotify";
-  let detail = "目前未播放";
-  if (track)
-    detail =
-      track.artist?.replace(/\s*;\s*/g, ", ") ||
-      (track.song ? "播放中" : "曲目資訊未提供");
-  else if (playback === "unavailable") detail = "狀態暫不可用";
+  const track = playback?.track;
+  const previousTrack = playback?.previousTrack;
+  const exiting = playback?.exiting;
+  const trackKey = track && getTrackKey(track);
+  const title = track?.song;
+  const artist = track?.artist;
+
+  useLayoutEffect(() => {
+    if (!exiting) return;
+    return afterAnimation(badgeRef.current, () => {
+      setPlayback((current) => (current?.exiting && current.track === track ? null : current));
+    });
+  }, [exiting, track]);
+
+  useLayoutEffect(() => {
+    if (!previousTrack) return;
+    return afterAnimation(previousLabelRef.current, () => {
+      setPlayback((current) =>
+        current?.previousTrack === previousTrack
+          ? { ...current, previousTrack: undefined }
+          : current,
+      );
+    });
+  }, [previousTrack]);
 
   useLayoutEffect(() => {
     const label = labelRef.current;
-    const badge = label?.parentElement;
+    const badge = badgeRef.current;
     const slot = badge?.parentElement;
-    if (isLoading || !label || !badge || !slot) return;
+    if (!label || !badge || !slot) return;
 
     const range = document.createRange();
-    const lines = label.querySelectorAll("p");
+    const lines = label.querySelectorAll(":scope > :first-child > p");
     const measure = () => {
       let textWidth = 0;
       for (const line of lines) {
         range.selectNodeContents(line);
         textWidth = Math.max(textWidth, range.getBoundingClientRect().width);
       }
-      const available =
-        slot.clientWidth - (badge.offsetWidth - label.offsetWidth);
+      const available = slot.clientWidth - (badge.offsetWidth - label.offsetWidth);
       label.style.width = `${Math.max(0, Math.min(Math.ceil(textWidth), available))}px`;
     };
 
@@ -148,22 +198,34 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
       observer.disconnect();
       document.fonts.removeEventListener("loadingdone", measure);
     };
-  }, [isLoading, title, detail]);
+  }, [trackKey, title, artist]);
+
+  if (!track || !title) return null;
+
+  const start = track.timestamps?.start;
+  const end = track.timestamps?.end;
+  const hasProgress =
+    typeof start === "number" &&
+    typeof end === "number" &&
+    end > start &&
+    Number.isFinite(end - start);
+  const trackId = track.track_id;
+  const href =
+    trackId && /^[a-z\d]+$/i.test(trackId)
+      ? `https://open.spotify.com/track/${trackId}`
+      : undefined;
 
   return (
-    <div
-      role="status"
-      aria-busy={isLoading}
-      className={cn("flex w-52 max-w-full min-w-0", className)}
-    >
+    <div role="status" inert={exiting} className={cn("flex w-52 max-w-full min-w-0", className)}>
       <a
-        {...(href
-          ? { href, target: "_blank", rel: "noopener noreferrer" }
-          : undefined)}
+        ref={badgeRef}
+        {...(href ? { href, target: "_blank", rel: "noopener noreferrer" } : undefined)}
         className={cn(
           "bg-muted relative inline-flex min-h-12 w-fit min-w-0 items-center gap-1 overflow-hidden rounded-full py-1 pr-3.5 pl-2",
           href &&
             "hover:bg-accent focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
+          exiting &&
+            "motion-safe:animate-out motion-safe:fade-out motion-safe:slide-out-to-bottom-1 motion-safe:fill-mode-forwards motion-safe:[animation-duration:200ms]",
         )}
       >
         <svg viewBox="0 0 32 32" aria-hidden="true" className="size-8 shrink-0">
@@ -180,38 +242,26 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
           ref={labelRef}
           className="relative w-20 min-w-0 motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
         >
-          {isLoading && <span className="sr-only">Spotify 狀態載入中</span>}
           <div
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col gap-1.5 motion-safe:transition-[opacity,filter] motion-safe:duration-300 motion-safe:ease-out",
-              !isLoading && "opacity-0 blur-xs",
-            )}
+            key={trackKey}
+            className={
+              previousTrack &&
+              "motion-safe:animate-in motion-safe:fade-in motion-safe:blur-in-xs motion-safe:fill-mode-backwards motion-safe:[animation-duration:200ms]"
+            }
           >
-            <span className="bg-foreground/15 h-3.5 w-full max-w-20 rounded-xs" />
-            <span className="bg-foreground/15 h-3 w-full max-w-12 rounded-xs" />
+            <span className="sr-only">Spotify playing </span>
+            <TrackLines track={track} />
           </div>
-          <div
-            aria-hidden={isLoading || undefined}
-            className={cn(
-              "motion-safe:transition-[opacity,filter] motion-safe:duration-300 motion-safe:ease-out",
-              isLoading && "opacity-0 blur-xs",
-            )}
-          >
-            {track && <span className="sr-only">Spotify playing </span>}
-            <p
-              title={title}
-              className="truncate text-sm leading-tight font-medium"
+          {previousTrack && (
+            <div
+              key={getTrackKey(previousTrack)}
+              ref={previousLabelRef}
+              aria-hidden="true"
+              className="motion-safe:animate-out motion-safe:fade-out motion-safe:blur-out-xs motion-safe:fill-mode-forwards pointer-events-none absolute inset-x-0 top-0 motion-safe:[animation-duration:200ms] motion-reduce:hidden"
             >
-              {title}
-            </p>
-            <p
-              title={detail}
-              className="text-muted-foreground truncate text-xs leading-tight"
-            >
-              {detail}
-            </p>
-          </div>
+              <TrackLines track={previousTrack} />
+            </div>
+          )}
         </div>
         {hasProgress && <PlaybackProgress start={start} end={end} />}
       </a>

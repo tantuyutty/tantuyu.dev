@@ -82,9 +82,7 @@ export default function Home() {
           copiable
           copyText="tantuyutty"
         />
-        <SpotifyStatus
-          className={`${entranceClassName} motion-safe:[animation-delay:300ms]`}
-        />
+        <SpotifyStatus className={`${entranceClassName}`} />
       </div>
     </main>
   );
