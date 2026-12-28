@@ -35,12 +35,15 @@ function PlaybackProgress({ start, end }: { start: number; end: number }) {
       const current = Date.now();
       update(current);
       if (!reducedMotion.matches && current < end) {
-        animation = fill.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
-          duration,
-          delay: start - current,
-          fill: "both",
-          easing: "linear",
-        });
+        animation = fill.animate(
+          [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+          {
+            duration,
+            delay: start - current,
+            fill: "both",
+            easing: "linear",
+          },
+        );
       }
     };
 
@@ -57,7 +60,12 @@ function PlaybackProgress({ start, end }: { start: number; end: number }) {
 
   return (
     <>
-      <progress aria-label="Spotify 播放進度" max={duration} value={elapsed} className="sr-only" />
+      <progress
+        aria-label="Spotify 播放進度"
+        max={duration}
+        value={elapsed}
+        className="sr-only"
+      />
       <span
         aria-hidden="true"
         className="bg-accent pointer-events-none absolute inset-x-0 bottom-0 mx-3.5 h-0.5"
@@ -92,10 +100,16 @@ function TrackLines({ track }: { track: Track }) {
   const detail = track.artist?.replace(/\s*;\s*/g, ", ") || "播放中";
   return (
     <>
-      <p title={track.song ?? undefined} className="truncate text-sm leading-tight font-medium">
+      <p
+        title={track.song ?? undefined}
+        className="truncate text-sm leading-tight font-medium"
+      >
         {track.song}
       </p>
-      <p title={detail} className="text-muted-foreground truncate text-xs leading-tight">
+      <p
+        title={detail}
+        className="text-muted-foreground truncate text-xs leading-tight"
+      >
         {detail}
       </p>
     </>
@@ -129,14 +143,17 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
     const updateTrack = (track: SpotifyPresence["spotify"]) => {
       setPlayback((current) => {
         if (track?.song) {
-          const switched = current && getTrackKey(current.track) !== getTrackKey(track);
+          const switched =
+            current && getTrackKey(current.track) !== getTrackKey(track);
           return {
             track,
             previousTrack: switched ? current.track : current?.previousTrack,
             exiting: false,
           };
         }
-        return current && !current.exiting ? { ...current, exiting: true } : current;
+        return current && !current.exiting
+          ? { ...current, exiting: true }
+          : current;
       });
     };
     const events = new EventSource("/api/spotify");
@@ -158,7 +175,9 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
   useLayoutEffect(() => {
     if (!exiting) return;
     return afterAnimation(badgeRef.current, () => {
-      setPlayback((current) => (current?.exiting && current.track === track ? null : current));
+      setPlayback((current) =>
+        current?.exiting && current.track === track ? null : current,
+      );
     });
   }, [exiting, track]);
 
@@ -187,7 +206,8 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
         range.selectNodeContents(line);
         textWidth = Math.max(textWidth, range.getBoundingClientRect().width);
       }
-      const available = slot.clientWidth - (badge.offsetWidth - label.offsetWidth);
+      const available =
+        slot.clientWidth - (badge.offsetWidth - label.offsetWidth);
       label.style.width = `${Math.max(0, Math.min(Math.ceil(textWidth), available))}px`;
     };
 
@@ -216,10 +236,16 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
       : undefined;
 
   return (
-    <div role="status" inert={exiting} className={cn("flex w-52 max-w-full min-w-0", className)}>
+    <div
+      role="status"
+      inert={exiting}
+      className={cn("flex w-52 max-w-full min-w-0", className)}
+    >
       <a
         ref={badgeRef}
-        {...(href ? { href, target: "_blank", rel: "noopener noreferrer" } : undefined)}
+        {...(href
+          ? { href, target: "_blank", rel: "noopener noreferrer" }
+          : undefined)}
         className={cn(
           "bg-muted relative inline-flex min-h-12 w-fit min-w-0 items-center gap-1 overflow-hidden rounded-full py-1 pr-3.5 pl-2",
           href &&
@@ -228,14 +254,15 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
             "motion-safe:animate-out motion-safe:fade-out motion-safe:slide-out-to-bottom-1 motion-safe:fill-mode-forwards motion-safe:[animation-duration:200ms]",
         )}
       >
-        <svg viewBox="0 0 32 32" aria-hidden="true" className="size-8 shrink-0">
-          <circle cx="16" cy="16" r="13" fill="currentColor" />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          className="size-8 shrink-0"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+        >
           <path
-            d="M9 13c4.8-1.5 10.4-.9 14.5 1.6M10.5 17c3.9-1.2 8.6-.7 12 1.3M12 20.7c3-.8 6.5-.5 9.2 1"
-            fill="none"
-            strokeLinecap="round"
-            strokeWidth="1.8"
-            className="stroke-muted"
+            fill="currentColor"
+            d="M12.01 2.019c-5.495 0-9.991 4.496-9.991 9.991S6.515 22 12.01 22S22 17.504 22 12.01c0-5.495-4.446-9.991-9.99-9.991m4.595 14.436c-.199.299-.549.4-.85.201c-2.349-1.45-5.296-1.75-8.793-.951c-.348.102-.648-.148-.748-.449c-.101-.35.149-.648.45-.749c3.795-.85 7.093-.499 9.69 1.1c.35.149.4.548.251.848m1.2-2.747c-.251.349-.7.499-1.051.249c-2.697-1.646-6.792-2.148-9.939-1.148c-.398.101-.85-.1-.949-.498c-.101-.402.1-.852.499-.952c3.646-1.098 8.143-.548 11.239 1.351c.3.149.45.648.201.998m.099-2.799c-3.197-1.897-8.542-2.097-11.59-1.146a.94.94 0 0 1-1.148-.6a.937.937 0 0 1 .599-1.151c3.547-1.049 9.392-.85 13.089 1.351c.449.249.599.849.349 1.298c-.25.35-.849.498-1.299.248"
           />
         </svg>
         <div

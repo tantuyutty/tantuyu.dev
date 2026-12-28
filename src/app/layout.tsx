@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          <header className="mx-auto flex w-full max-w-5xl justify-end px-6 pt-4">
+          <header className="mx-auto flex w-full max-w-5xl justify-end p-4">
             <ThemeToggle />
           </header>
           {children}
