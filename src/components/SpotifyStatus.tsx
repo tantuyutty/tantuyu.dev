@@ -1,7 +1,13 @@
 "use client";
 
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import type { SpotifyPresence } from "@/lib/lanyard";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 function PlaybackProgress({ start, end }: { start: number; end: number }) {
@@ -100,18 +106,18 @@ function TrackLines({ track }: { track: Track }) {
   const detail = track.artist?.replace(/\s*;\s*/g, ", ") || "播放中";
   return (
     <>
-      <p
+      <span
         title={track.song ?? undefined}
-        className="truncate text-sm leading-tight font-medium"
+        className="block truncate text-sm leading-tight font-medium"
       >
         {track.song}
-      </p>
-      <p
+      </span>
+      <span
         title={detail}
-        className="text-muted-foreground truncate text-xs leading-tight"
+        className="text-muted-foreground block truncate text-xs leading-tight"
       >
         {detail}
-      </p>
+      </span>
     </>
   );
 }
@@ -135,12 +141,14 @@ function afterAnimation(element: HTMLElement | null, finish: () => void) {
 
 export function SpotifyStatus({ className }: SpotifyStatusProps) {
   const [playback, setPlayback] = useState<Playback | null>(null);
-  const badgeRef = useRef<HTMLAnchorElement>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
-  const previousLabelRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const badgeRef = useRef<HTMLButtonElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const previousLabelRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const updateTrack = (track: SpotifyPresence["spotify"]) => {
+      if (!track?.song || !track.album_art_url) setOpen(false);
       setPlayback((current) => {
         if (track?.song) {
           const switched =
@@ -199,7 +207,7 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
     if (!label || !badge || !slot) return;
 
     const range = document.createRange();
-    const lines = label.querySelectorAll(":scope > :first-child > p");
+    const lines = label.querySelectorAll(":scope > :first-child > span");
     const measure = () => {
       let textWidth = 0;
       for (const line of lines) {
@@ -229,11 +237,13 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
     typeof end === "number" &&
     end > start &&
     Number.isFinite(end - start);
+  const cover = track.album_art_url;
   const trackId = track.track_id;
-  const href =
+  const trackHref =
     trackId && /^[a-z\d]+$/i.test(trackId)
       ? `https://open.spotify.com/track/${trackId}`
       : undefined;
+  const Cover = trackHref ? "a" : "div";
 
   return (
     <div
@@ -241,57 +251,95 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
       inert={exiting}
       className={cn("flex w-52 max-w-full min-w-0", className)}
     >
-      <a
-        ref={badgeRef}
-        {...(href
-          ? { href, target: "_blank", rel: "noopener noreferrer" }
-          : undefined)}
-        className={cn(
-          "bg-muted relative inline-flex min-h-12 w-fit min-w-0 items-center gap-1 overflow-hidden rounded-full py-1 pr-3.5 pl-2",
-          href &&
-            "outline-0 hover:bg-accent focus-visible:outline-3 focus-visible:outline-offset-0 transition-[background-color,outline-width]",
-          exiting &&
-            "motion-safe:animate-out motion-safe:fade-out motion-safe:slide-out-to-bottom-1 motion-safe:fill-mode-forwards motion-safe:animation-duration-[200ms]",
-        )}
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="size-8 shrink-0"
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-        >
-          <path
-            fill="currentColor"
-            d="M12.01 2.019c-5.495 0-9.991 4.496-9.991 9.991S6.515 22 12.01 22S22 17.504 22 12.01c0-5.495-4.446-9.991-9.99-9.991m4.595 14.436c-.199.299-.549.4-.85.201c-2.349-1.45-5.296-1.75-8.793-.951c-.348.102-.648-.148-.748-.449c-.101-.35.149-.648.45-.749c3.795-.85 7.093-.499 9.69 1.1c.35.149.4.548.251.848m1.2-2.747c-.251.349-.7.499-1.051.249c-2.697-1.646-6.792-2.148-9.939-1.148c-.398.101-.85-.1-.949-.498c-.101-.402.1-.852.499-.952c3.646-1.098 8.143-.548 11.239 1.351c.3.149.45.648.201.998m.099-2.799c-3.197-1.897-8.542-2.097-11.59-1.146a.94.94 0 0 1-1.148-.6a.937.937 0 0 1 .599-1.151c3.547-1.049 9.392-.85 13.089 1.351c.449.249.599.849.349 1.298c-.25.35-.849.498-1.299.248"
-          />
-        </svg>
-        <div
-          ref={labelRef}
-          className="relative w-20 min-w-0 motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
-        >
-          <div
-            key={trackKey}
-            className={
-              previousTrack &&
-              "motion-safe:animate-in motion-safe:fade-in motion-safe:blur-in-xs motion-safe:fill-mode-backwards motion-safe:animation-duration-[200ms]"
-            }
-          >
-            <span className="sr-only">Spotify playing </span>
-            <TrackLines track={track} />
-          </div>
-          {previousTrack && (
-            <div
-              key={getTrackKey(previousTrack)}
-              ref={previousLabelRef}
-              aria-hidden="true"
-              className="motion-safe:animate-out motion-safe:fade-out motion-safe:blur-out-xs motion-safe:fill-mode-forwards pointer-events-none absolute inset-x-0 top-0 motion-safe:animation-duration-[200ms] motion-reduce:hidden"
-            >
-              <TrackLines track={previousTrack} />
-            </div>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          ref={badgeRef}
+          disabled={!cover}
+          className={cn(
+            "bg-muted relative inline-flex min-h-12 w-fit min-w-0 items-center gap-1 overflow-hidden rounded-full py-1 pr-3.5 pl-2 text-left",
+            cover &&
+              "outline-0 cursor-pointer hover:bg-accent focus-visible:outline-3 focus-visible:outline-offset-0 transition-[background-color,outline-width]",
+            exiting &&
+              "motion-safe:animate-out motion-safe:fade-out motion-safe:slide-out-to-bottom-1 motion-safe:fill-mode-forwards motion-safe:animation-duration-[200ms]",
           )}
-        </div>
-        {hasProgress && <PlaybackProgress start={start} end={end} />}
-      </a>
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="size-8 shrink-0"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+          >
+            <path
+              fill="currentColor"
+              d="M12.01 2.019c-5.495 0-9.991 4.496-9.991 9.991S6.515 22 12.01 22S22 17.504 22 12.01c0-5.495-4.446-9.991-9.99-9.991m4.595 14.436c-.199.299-.549.4-.85.201c-2.349-1.45-5.296-1.75-8.793-.951c-.348.102-.648-.148-.748-.449c-.101-.35.149-.648.45-.749c3.795-.85 7.093-.499 9.69 1.1c.35.149.4.548.251.848m1.2-2.747c-.251.349-.7.499-1.051.249c-2.697-1.646-6.792-2.148-9.939-1.148c-.398.101-.85-.1-.949-.498c-.101-.402.1-.852.499-.952c3.646-1.098 8.143-.548 11.239 1.351c.3.149.45.648.201.998m.099-2.799c-3.197-1.897-8.542-2.097-11.59-1.146a.94.94 0 0 1-1.148-.6a.937.937 0 0 1 .599-1.151c3.547-1.049 9.392-.85 13.089 1.351c.449.249.599.849.349 1.298c-.25.35-.849.498-1.299.248"
+            />
+          </svg>
+          <span className="sr-only">Spotify playing </span>
+          <span
+            ref={labelRef}
+            className="relative block w-20 min-w-0 motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
+          >
+            <span
+              key={trackKey}
+              className={cn(
+                "block",
+                previousTrack &&
+                  "motion-safe:animate-in motion-safe:fade-in motion-safe:blur-in-xs motion-safe:fill-mode-backwards motion-safe:animation-duration-[200ms]",
+              )}
+            >
+              <TrackLines track={track} />
+            </span>
+            {previousTrack && (
+              <span
+                key={getTrackKey(previousTrack)}
+                ref={previousLabelRef}
+                aria-hidden="true"
+                className="motion-safe:animate-out motion-safe:fade-out motion-safe:blur-out-xs motion-safe:fill-mode-forwards motion-safe:animation-duration-[200ms] pointer-events-none absolute inset-x-0 top-0 motion-reduce:hidden"
+              >
+                <TrackLines track={previousTrack} />
+              </span>
+            )}
+          </span>
+          {hasProgress && <PlaybackProgress start={start} end={end} />}
+        </PopoverTrigger>
+        {cover && (
+          <PopoverContent
+            align="center"
+            aria-label="Spotify 專輯封面"
+            className="w-fit rounded-[24px] motion-safe:animate-in  motion-safe:blur-in-xs"
+            side="top"
+            sideOffset={9}
+          >
+            <Cover
+              {...(trackHref && {
+                href: trackHref,
+                target: "_blank",
+                rel: "noopener noreferrer",
+                "aria-label": "前往 Spotify 收聽",
+              })}
+              className={cn(
+                "relative block overflow-hidden rounded-[14px]",
+                trackHref &&
+                  "group/cover focus-visible:outline-3 focus-visible:outline-offset-0",
+              )}
+            >
+              <Image
+                src={cover}
+                alt={`${track.album || title}的專輯封面`}
+                width={160}
+                height={160}
+                unoptimized
+                className="aspect-square object-cover group-[:is(:hover,:focus-visible)]/cover:blur-[2px] motion-safe:transition-[filter]"
+              />
+              {trackHref && (
+                <span className="pointer-events-none absolute inset-0 grid place-items-center bg-black/60 text-sm font-medium text-white opacity-0 group-[:is(:hover,:focus-visible)]/cover:opacity-100 motion-safe:transition-opacity">
+                  前往 Spotify 收聽
+                </span>
+              )}
+            </Cover>
+          </PopoverContent>
+        )}
+      </Popover>
     </div>
   );
 }
