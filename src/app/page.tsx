@@ -1,6 +1,12 @@
 import { ContactLink } from "@/components/ContactLink";
 import { HolidayAvatar } from "@/components/HolidayAvatar";
 import { SpotifyStatus } from "@/components/SpotifyStatus";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "tantuyu",
+  description: "tantuyu's personal website",
+};
 
 const entranceClassName =
   "motion-safe:animate-in motion-safe:fade-in motion-safe:blur-in-xs motion-safe:slide-in-from-bottom-2 motion-safe:[animation-duration:300ms] motion-safe:fill-mode-backwards";
