@@ -7,7 +7,7 @@ const entranceClassName =
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-start gap-12 px-6 py-52">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-start gap-12 px-6 py-36">
       <div
         id="author"
         className={`${entranceClassName} flex w-full items-center gap-[clamp(0.75rem,2.4vw,1.5rem)]`}
@@ -23,7 +23,7 @@ export default function Home() {
           viewBox="0 0 444 38"
           fill="none"
           aria-hidden="true"
-          className="h-auto min-w-0"
+          className="min-w-0"
         >
           <path
             d="M0.189209 23.2137C183.603 -12.1306 253.205 6.81335 279.81 23.2137C307.734 38.2751 355.613 47.4124 375.159 15.6829C394.705 -16.0467 432.406 11.8339 443.189 23.2137"
