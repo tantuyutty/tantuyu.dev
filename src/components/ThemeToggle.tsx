@@ -13,7 +13,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-ring grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+      className="text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-3 grid size-11 place-items-center rounded-full outline-0 focus-visible:outline-offset-0 transition-[background-color,outline-width]"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       <Moon

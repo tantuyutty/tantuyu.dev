@@ -63,7 +63,7 @@ export function ContactLink({
   };
 
   const linkClassName = cn(
-    "bg-muted hover:bg-accent inline-flex shrink-0 items-center gap-1 rounded-full p-2 sm:has-[[data-slot='icon']]:pr-3.5",
+    "outline-0 outline-offset-0 bg-muted hover:bg-accent inline-flex shrink-0 items-center gap-1 rounded-full p-2 sm:has-[[data-slot='icon']]:pr-3.5 focus-visible:outline-3 transition-[background-color,outline-width]",
     className,
   );
   const decorativeIcon = icon && (

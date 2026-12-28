@@ -249,9 +249,9 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
         className={cn(
           "bg-muted relative inline-flex min-h-12 w-fit min-w-0 items-center gap-1 overflow-hidden rounded-full py-1 pr-3.5 pl-2",
           href &&
-            "hover:bg-accent focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
+            "outline-0 hover:bg-accent focus-visible:outline-3 focus-visible:outline-offset-0 transition-[background-color,outline-width]",
           exiting &&
-            "motion-safe:animate-out motion-safe:fade-out motion-safe:slide-out-to-bottom-1 motion-safe:fill-mode-forwards motion-safe:[animation-duration:200ms]",
+            "motion-safe:animate-out motion-safe:fade-out motion-safe:slide-out-to-bottom-1 motion-safe:fill-mode-forwards motion-safe:animation-duration-[200ms]",
         )}
       >
         <svg
@@ -273,7 +273,7 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
             key={trackKey}
             className={
               previousTrack &&
-              "motion-safe:animate-in motion-safe:fade-in motion-safe:blur-in-xs motion-safe:fill-mode-backwards motion-safe:[animation-duration:200ms]"
+              "motion-safe:animate-in motion-safe:fade-in motion-safe:blur-in-xs motion-safe:fill-mode-backwards motion-safe:animation-duration-[200ms]"
             }
           >
             <span className="sr-only">Spotify playing </span>
@@ -284,7 +284,7 @@ export function SpotifyStatus({ className }: SpotifyStatusProps) {
               key={getTrackKey(previousTrack)}
               ref={previousLabelRef}
               aria-hidden="true"
-              className="motion-safe:animate-out motion-safe:fade-out motion-safe:blur-out-xs motion-safe:fill-mode-forwards pointer-events-none absolute inset-x-0 top-0 motion-safe:[animation-duration:200ms] motion-reduce:hidden"
+              className="motion-safe:animate-out motion-safe:fade-out motion-safe:blur-out-xs motion-safe:fill-mode-forwards pointer-events-none absolute inset-x-0 top-0 motion-safe:animation-duration-[200ms] motion-reduce:hidden"
             >
               <TrackLines track={previousTrack} />
             </div>
