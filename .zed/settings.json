@@ -1,0 +1,20 @@
+{
+  "languages": {
+    "JSON": {
+      "tab_size": 2,
+      "hard_tabs": false
+    },
+    "JSONC": {
+      "tab_size": 2,
+      "hard_tabs": false
+    },
+    "TypeScript": {
+      "tab_size": 2,
+      "hard_tabs": false
+    },
+    "TSX": {
+      "tab_size": 2,
+      "hard_tabs": false
+    }
+  }
+}
